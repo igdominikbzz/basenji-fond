@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Basenji fond — Dominik & Maťka</title>
+<style>
+  :root{
+    --bg1:#1b1410;
+    --bg2:#2a1d14;
+    --card:#211812;
+    --line:#3a2a1d;
+    --tan:#c97b3c;
+    --tan-soft:#e09b5a;
+    --cream:#f4e7d6;
+    --text:#f4e7d6;
+    --muted:#b39a80;
+    --good:#7bbf6a;
+    --gold:#e3b341;
+    --danger:#e0794f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Segoe UI',-apple-system,system-ui,sans-serif;
+    background:radial-gradient(1200px 700px at 50% -10%,var(--bg2),var(--bg1));
+    color:var(--text);
+    min-height:100vh;
+    padding:24px 16px 60px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .wrap{width:100%;max-width:560px}
+  header{text-align:center;margin-bottom:22px}
+  .pup{font-size:40px;line-height:1}
+  h1{
+    font-size:26px;
+    font-weight:800;
+    letter-spacing:.3px;
+    margin-top:6px;
+    background:linear-gradient(90deg,var(--tan-soft),var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .sub{color:var(--muted);font-size:14px;margin-top:6px}
+
+  .card{
+    background:linear-gradient(180deg,var(--card),#1a120d);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:20px;
+    box-shadow:0 18px 50px rgba(0,0,0,.45);
+    margin-bottom:18px;
+  }
+
+  /* Dog puzzle */
+  .stage{
+    position:relative;
+    width:100%;
+    aspect-ratio:1/1;
+    border-radius:16px;
+    overflow:hidden;
+    background:radial-gradient(120% 120% at 50% 30%,#33241a,#1a120d);
+    border:1px solid var(--line);
+  }
+  .stage svg{position:absolute;inset:0;width:100%;height:100%}
+  .grid{
+    position:absolute;inset:0;
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    grid-template-rows:repeat(4,1fr);
+  }
+  .tile{
+    position:relative;
+    background:
+      linear-gradient(135deg,rgba(60,44,32,.96),rgba(40,29,20,.98));
+    border:1px solid rgba(0,0,0,.25);
+    transition:opacity .6s ease, transform .6s ease;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .tile::after{
+    content:"?";
+    font-weight:800;font-size:18px;color:rgba(244,231,214,.18);
+  }
+  .tile.open{opacity:0;transform:scale(1.15);pointer-events:none}
+
+  .badge{
+    position:absolute;top:10px;left:10px;
+    background:rgba(0,0,0,.45);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:6px 12px;font-size:13px;font-weight:700;color:var(--cream);
+    backdrop-filter:blur(3px);
+  }
+
+  /* Stats */
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+  .stat{
+    background:#1a120d;border:1px solid var(--line);border-radius:14px;
+    padding:14px;text-align:center;
+  }
+  .stat .num{font-size:24px;font-weight:800;color:var(--gold)}
+  .stat .lbl{font-size:12px;color:var(--muted);margin-top:3px}
+
+  .progress{margin-top:14px}
+  .bar{height:14px;background:#1a120d;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .fill{height:100%;width:0;background:linear-gradient(90deg,var(--tan),var(--gold));transition:width .6s ease}
+  .barlbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:7px}
+
+  /* Next fine */
+  .next{
+    text-align:center;margin-top:4px;
+  }
+  .next .amt{font-size:40px;font-weight:900;color:var(--danger);line-height:1.1}
+  .next .cap{font-size:13px;color:var(--muted);margin-top:2px}
+
+  .btns{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+  button{
+    flex:1;min-width:140px;
+    font-family:inherit;font-size:15px;font-weight:700;
+    border:none;border-radius:14px;padding:15px 14px;cursor:pointer;
+    transition:transform .1s ease, filter .2s ease;
+  }
+  button:active{transform:translateY(1px) scale(.99)}
+  .primary{background:linear-gradient(180deg,var(--tan-soft),var(--tan));color:#241008}
+  .primary:hover{filter:brightness(1.07)}
+  .ghost{background:transparent;border:1px solid var(--line);color:var(--muted);flex:0 0 auto;min-width:auto;padding:15px 18px}
+  .ghost:hover{color:var(--text);border-color:var(--tan)}
+
+  /* Log */
+  .log h2{font-size:14px;color:var(--muted);font-weight:700;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
+  .entry{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .entry:last-child{border-bottom:none}
+  .entry .when{color:var(--muted);font-size:12px}
+  .entry .val{font-weight:800;color:var(--danger)}
+  .empty{color:var(--muted);font-size:14px;text-align:center;padding:14px 0}
+
+  .done{
+    text-align:center;padding:18px;border-radius:14px;margin-top:6px;
+    background:linear-gradient(180deg,rgba(123,191,106,.15),transparent);
+    border:1px solid rgba(123,191,106,.4);
+    color:var(--good);font-weight:700;display:none;
+  }
+  .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:10px}
+  .foot b{color:var(--tan-soft)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="pup">🐕</div>
+    <h1>Basenji fond</h1>
+    <div class="sub">Dominik upratuje. Keď nie, Maťka má kúsok psíka.</div>
+  </header>
+
+  <div class="card">
+    <div class="stage">
+      <div class="badge" id="badge">0 / 20 kúskov</div>
+      <!-- Basenji ilustracia -->
+      <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-label="basenji">
+        <defs>
+          <linearGradient id="coat" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#d98a45"/>
+            <stop offset="1" stop-color="#b5662c"/>
+          </linearGradient>
+          <radialGradient id="floor" cx="50%" cy="50%" r="60%">
+            <stop offset="0" stop-color="#2c1f15"/>
+            <stop offset="1" stop-color="#160f0a"/>
+          </radialGradient>
+        </defs>
+        <rect width="400" height="400" fill="url(#floor)"/>
+        <ellipse cx="200" cy="345" rx="120" ry="22" fill="#0d0906" opacity=".55"/>
+
+        <!-- chvost zatoceny -->
+        <path d="M300 250 q40 -18 32 -58 q-4 -30 -34 -28 q22 14 16 40 q-6 26 -30 30 z" fill="url(#coat)" stroke="#7d4418" stroke-width="3"/>
+
+        <!-- telo -->
+        <path d="M120 250 q-8 60 30 78 q60 26 130 4 q44 -16 36 -70 q-6 -42 -48 -58 q-70 -22 -132 12 q-14 8 -16 34z" fill="url(#coat)" stroke="#7d4418" stroke-width="3"/>
+        <!-- biela hrud / brucho -->
+        <path d="M150 300 q40 34 96 22 q-6 24 -50 26 q-44 0 -56 -34 q4 -10 10 -14z" fill="#f4e7d6" opacity=".95"/>
+
+        <!-- nohy -->
+        <rect x="150" y="318" width="20" height="46" rx="9" fill="url(#coat)" stroke="#7d4418" stroke-width="3"/>
+        <rect x="240" y="320" width="20" height="44" rx="9" fill="url(#coat)" stroke="#7d4418" stroke-width="3"/>
+        <rect x="186" y="324" width="18" height="42" rx="8" fill="#b5662c" stroke="#7d4418" stroke-width="2"/>
+        <rect x="270" y="318" width="18" height="46" rx="8" fill="#b5662c" stroke="#7d4418" stroke-width="2"/>
+        <ellipse cx="160" cy="366" rx="13" ry="6" fill="#f4e7d6"/>
+        <ellipse cx="250" cy="366" rx="13" ry="6" fill="#f4e7d6"/>
+
+        <!-- krk + hlava -->
+        <path d="M120 240 q-26 -34 -10 -78 q14 -40 64 -44 q52 -4 70 36 q14 32 -4 64 q-50 40 -120 22z" fill="url(#coat)" stroke="#7d4418" stroke-width="3"/>
+
+        <!-- usi (vztycene) -->
+        <path d="M118 132 q-18 -44 6 -64 q14 22 18 56 z" fill="url(#coat)" stroke="#7d4418" stroke-width="3"/>
+        <path d="M196 128 q14 -46 -10 -64 q-12 24 -10 58 z" fill="url(#coat)" stroke="#7d4418" stroke-width="3"/>
+
+        <!-- vrasky na cele -->
+        <path d="M132 150 q30 -10 58 -2" fill="none" stroke="#7d4418" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+        <path d="M134 160 q28 -8 54 -1" fill="none" stroke="#7d4418" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+
+        <!-- biela papula -->
+        <path d="M120 196 q44 26 90 6 q-2 30 -44 34 q-44 2 -52 -28 q2 -8 6 -12z" fill="#f4e7d6"/>
+        <!-- biela lysinka -->
+        <path d="M158 120 q10 40 4 78 q-14 -2 -16 -40 q-2 -26 12 -38z" fill="#f4e7d6" opacity=".9"/>
+
+        <!-- oci -->
+        <ellipse cx="140" cy="178" rx="9" ry="11" fill="#2a1810"/>
+        <ellipse cx="182" cy="176" rx="9" ry="11" fill="#2a1810"/>
+        <circle cx="143" cy="174" r="3" fill="#fff" opacity=".85"/>
+        <circle cx="185" cy="172" r="3" fill="#fff" opacity=".85"/>
+
+        <!-- nos -->
+        <path d="M150 210 q14 10 28 0 q-2 12 -14 12 q-12 0 -14 -12z" fill="#1d120b"/>
+        <!-- usmev -->
+        <path d="M150 226 q14 12 30 2" fill="none" stroke="#1d120b" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div class="progress">
+      <div class="bar"><div class="fill" id="fill"></div></div>
+      <div class="barlbl"><span id="raised">0 €</span><span id="goal">z 1550 €</span></div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="num" id="count">0</div><div class="lbl">neupratané (kúskov)</div></div>
+      <div class="stat"><div class="num" id="left">20</div><div class="lbl">do celého psíka</div></div>
+    </div>
+
+    <div class="done" id="done">🎉 Basenji je celý! Maťka ide po psíka. Dominik upratuj naveky.</div>
+  </div>
+
+  <div class="card">
+    <div class="next">
+      <div class="cap">Ďalšia pokuta za neupratanie</div>
+      <div class="amt" id="nextFine">10 €</div>
+    </div>
+    <div class="btns">
+      <button class="primary" id="add">😬 Dominik neupratal</button>
+      <button class="ghost" id="undo">↩ Späť</button>
+    </div>
+  </div>
+
+  <div class="card log">
+    <h2>História pokút</h2>
+    <div id="logList"><div class="empty">Zatiaľ čisto. Dominik drží poriadok 🧹</div></div>
+  </div>
+
+  <div class="foot">Pokuta sa stupňuje <b>10 → 100 €</b> a potom zostáva na <b>100 €</b>. 20 kúskov = celý basenji.</div>
+
+</div>
+
+<script>
+  const KEY = 'basenjiFond_v1';
+  const PIECES = 20;
+  // Pokuta za i-te neupratanie (1-based): 10,20,...,100, potom 100
+  function fineFor(n){ return Math.min(n*10, 100); }
+
+  let state = load();
+
+  function load(){
+    try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && Array.isArray(s.fines)) return s; }catch(e){}
+    return { fines: [] }; // pole sum, poradie = poradie neupratani
+  }
+  function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+
+  // poradie odhalovania dlazdic (nahodne ale fixne)
+  const REVEAL = [7,12,2,18,9,4,15,0,11,6,19,3,13,8,1,16,10,5,17,14];
+
+  const grid = document.getElementById('grid');
+  for(let i=0;i<PIECES;i++){
+    const t = document.createElement('div');
+    t.className='tile'; t.dataset.idx=i;
+    grid.appendChild(t);
+  }
+  const tiles = [...grid.children];
+
+  function totalRaised(){ return state.fines.reduce((a,b)=>a+b,0); }
+  const GOAL = (()=>{ let s=0; for(let i=1;i<=PIECES;i++) s+=fineFor(i); return s; })(); // 1550
+
+  function render(){
+    const count = state.fines.length;
+    const raised = totalRaised();
+
+    // dlazdice
+    tiles.forEach(t=>t.classList.remove('open'));
+    for(let i=0;i<count && i<PIECES;i++){
+      tiles[REVEAL[i]].classList.add('open');
+    }
+
+    document.getElementById('badge').textContent = `${Math.min(count,PIECES)} / ${PIECES} kúskov`;
+    document.getElementById('count').textContent = count;
+    document.getElementById('left').textContent = Math.max(PIECES-count,0);
+    document.getElementById('raised').textContent = raised + ' €';
+    document.getElementById('goal').textContent = 'z ' + GOAL + ' €';
+    document.getElementById('fill').style.width = Math.min(count/PIECES*100,100) + '%';
+
+    const next = fineFor(count+1);
+    document.getElementById('nextFine').textContent = next + ' €';
+
+    const done = count >= PIECES;
+    document.getElementById('done').style.display = done ? 'block' : 'none';
+    document.getElementById('add').disabled = done;
+    document.getElementById('add').style.opacity = done ? .5 : 1;
+
+    // log
+    const list = document.getElementById('logList');
+    if(count===0){
+      list.innerHTML = '<div class="empty">Zatiaľ čisto. Dominik drží poriadok 🧹</div>';
+    } else {
+      list.innerHTML = '';
+      state.fines.forEach((amt,i)=>{
+        const row = document.createElement('div');
+        row.className='entry';
+        row.innerHTML = `<span>Kúsok #${i+1} <span class="when">neupratané</span></span><span class="val">${amt} €</span>`;
+        list.prepend(row);
+      });
+    }
+  }
+
+  document.getElementById('add').addEventListener('click', ()=>{
+    if(state.fines.length >= PIECES) return;
+    const amt = fineFor(state.fines.length+1);
+    state.fines.push(amt);
+    save(); render();
+  });
+
+  document.getElementById('undo').addEventListener('click', ()=>{
+    if(state.fines.length===0) return;
+    state.fines.pop();
+    save(); render();
+  });
+
+  render();
+</script>
+</body>
+</html>
